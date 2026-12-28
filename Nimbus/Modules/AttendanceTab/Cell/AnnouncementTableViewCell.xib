@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="24127" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24063"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <customFonts key="customFonts">
+        <array key="Inter-Bold.ttf">
+            <string>Inter-Bold</string>
+        </array>
+        <array key="Inter-Regular.ttf">
+            <string>Inter-Regular</string>
+        </array>
+        <array key="Inter-SemiBold.ttf">
+            <string>Inter-SemiBold</string>
+        </array>
+    </customFonts>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <tableViewCell contentMode="scaleToFill" selectionStyle="default" indentationWidth="10" reuseIdentifier="AnnouncementTableViewCell" rowHeight="127" id="KGk-i7-Jjw" customClass="AnnouncementTableViewCell" customModule="Nimbus" customModuleProvider="target">
+            <rect key="frame" x="0.0" y="0.0" width="418" height="127"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+            <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="KGk-i7-Jjw" id="H2p-sc-9uM">
+                <rect key="frame" x="0.0" y="0.0" width="418" height="127"/>
+                <autoresizingMask key="autoresizingMask"/>
+                <subviews>
+                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Nmx-26-w2s">
+                        <rect key="frame" x="0.0" y="5" width="418" height="117"/>
+                        <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="BRh-xY-BZO">
+                                <rect key="frame" x="15" y="10" width="312" height="20"/>
+                                <fontDescription key="fontDescription" name="Inter-Bold" family="Inter" pointSize="16"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="S7K-5J-oID">
+                                <rect key="frame" x="343" y="7.6666666666666643" width="60" height="25"/>
+                                <color key="backgroundColor" name="tint_text"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="60" id="IPh-f3-dPb"/>
+                                    <constraint firstAttribute="height" constant="25" id="dfP-Ac-OFw"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" name="Inter-SemiBold" family="Inter" pointSize="13"/>
+                                <color key="textColor" name="high_text"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Year-end performance reviewsYear-end performance reviewsYear-end performance reviews" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="NO5-3S-6LM">
+                                <rect key="frame" x="15" y="38" width="388" height="31.666666666666671"/>
+                                <fontDescription key="fontDescription" name="Inter-Regular" family="Inter" pointSize="13"/>
+                                <color key="textColor" name="text_muted"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Pwe-rK-KzV">
+                                <rect key="frame" x="15" y="74.666666666666671" width="388" height="16"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="16" id="gin-6P-NbY"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" name="Inter-Regular" family="Inter" pointSize="13"/>
+                                <color key="textColor" name="text_muted"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                        </subviews>
+                        <color key="backgroundColor" name="card_surface"/>
+                        <constraints>
+                            <constraint firstItem="NO5-3S-6LM" firstAttribute="leading" secondItem="Nmx-26-w2s" secondAttribute="leading" constant="15" id="7gX-dZ-vKY"/>
+                            <constraint firstItem="BRh-xY-BZO" firstAttribute="leading" secondItem="Nmx-26-w2s" secondAttribute="leading" constant="15" id="CNX-Ze-og9"/>
+                            <constraint firstItem="Pwe-rK-KzV" firstAttribute="leading" secondItem="Nmx-26-w2s" secondAttribute="leading" constant="15" id="Isn-24-Onk"/>
+                            <constraint firstItem="S7K-5J-oID" firstAttribute="leading" secondItem="BRh-xY-BZO" secondAttribute="trailing" constant="16" id="O12-M5-LMR"/>
+                            <constraint firstItem="BRh-xY-BZO" firstAttribute="top" secondItem="Nmx-26-w2s" secondAttribute="top" constant="10" id="UM1-fS-PfF"/>
+                            <constraint firstAttribute="trailing" secondItem="S7K-5J-oID" secondAttribute="trailing" constant="15" id="Xcf-VX-zfU"/>
+                            <constraint firstAttribute="trailing" secondItem="Pwe-rK-KzV" secondAttribute="trailing" constant="15" id="dBe-Wc-yVw"/>
+                            <constraint firstItem="NO5-3S-6LM" firstAttribute="top" secondItem="BRh-xY-BZO" secondAttribute="bottom" constant="8" id="dcO-Xc-8mz"/>
+                            <constraint firstItem="S7K-5J-oID" firstAttribute="centerY" secondItem="BRh-xY-BZO" secondAttribute="centerY" id="gwN-Nz-wQ2"/>
+                            <constraint firstAttribute="trailing" secondItem="NO5-3S-6LM" secondAttribute="trailing" constant="15" id="n0B-rv-fFH"/>
+                            <constraint firstItem="Pwe-rK-KzV" firstAttribute="top" secondItem="NO5-3S-6LM" secondAttribute="bottom" constant="5" id="yu4-Z7-ucc"/>
+                        </constraints>
+                    </view>
+                </subviews>
+                <constraints>
+                    <constraint firstAttribute="trailing" secondItem="Nmx-26-w2s" secondAttribute="trailing" id="0kq-Ms-pnG"/>
+                    <constraint firstItem="Nmx-26-w2s" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" id="8eB-KJ-bsa"/>
+                    <constraint firstItem="Nmx-26-w2s" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" constant="5" id="Eb8-v0-3bs"/>
+                    <constraint firstAttribute="bottom" secondItem="Nmx-26-w2s" secondAttribute="bottom" constant="5" id="sXT-Dk-iTV"/>
+                </constraints>
+            </tableViewCellContentView>
+            <viewLayoutGuide key="safeArea" id="njF-e1-oar"/>
+            <connections>
+                <outlet property="contentLabel" destination="BRh-xY-BZO" id="Iqj-D3-lY8"/>
+                <outlet property="lblStatus" destination="S7K-5J-oID" id="8GO-Wg-Kzf"/>
+                <outlet property="mainView" destination="Nmx-26-w2s" id="Fit-QW-1q6"/>
+                <outlet property="subTitleLabel" destination="Pwe-rK-KzV" id="5sn-FL-zQb"/>
+                <outlet property="titleLabel" destination="NO5-3S-6LM" id="5ZM-h2-X14"/>
+            </connections>
+            <point key="canvasLocation" x="331.29770992366412" y="158.09859154929578"/>
+        </tableViewCell>
+    </objects>
+    <resources>
+        <namedColor name="card_surface">
+            <color red="0.94509803921568625" green="0.95294117647058818" blue="0.97647058823529409" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="high_text">
+            <color red="0.72549019607843135" green="0.10980392156862745" blue="0.10980392156862745" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="text_muted">
+            <color red="0.41999998688697815" green="0.43500000238418579" blue="0.5220000147819519" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="tint_text">
+            <color red="0.99215686274509807" green="0.88627450980392153" blue="0.88627450980392153" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
+</document>

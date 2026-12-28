@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>160.25.111.38</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Nimbus needs access to your camera to take a profile photo or capture a document.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Nimbus needs access to your current location to verify and update unit coordinates and attendance.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Nimbus needs access to your photo library to choose a profile photo or document image.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Nimbus needs permission to save downloaded documents to your photo library.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Inter-Black.ttf</string>
+		<string>Inter-BlackItalic.ttf</string>
+		<string>Inter-Bold.ttf</string>
+		<string>Inter-BoldItalic.ttf</string>
+		<string>Inter-ExtraBold.ttf</string>
+		<string>Inter-ExtraBoldItalic.ttf</string>
+		<string>Inter-ExtraLight.ttf</string>
+		<string>Inter-ExtraLightItalic.ttf</string>
+		<string>Inter-Italic.ttf</string>
+		<string>Inter-Light.ttf</string>
+		<string>Inter-LightItalic.ttf</string>
+		<string>Inter-Medium.ttf</string>
+		<string>Inter-MediumItalic.ttf</string>
+		<string>Inter-Regular.ttf</string>
+		<string>Inter-SemiBold.ttf</string>
+		<string>Inter-SemiBoldItalic.ttf</string>
+		<string>Inter-Thin.ttf</string>
+		<string>Inter-ThinItalic.ttf</string>
+		<string>InterDisplay-Black.ttf</string>
+		<string>InterDisplay-BlackItalic.ttf</string>
+		<string>InterDisplay-Bold.ttf</string>
+		<string>InterDisplay-BoldItalic.ttf</string>
+		<string>InterDisplay-ExtraBold.ttf</string>
+		<string>InterDisplay-ExtraBoldItalic.ttf</string>
+		<string>InterDisplay-ExtraLight.ttf</string>
+		<string>InterDisplay-ExtraLightItalic.ttf</string>
+		<string>InterDisplay-Italic.ttf</string>
+		<string>InterDisplay-Light.ttf</string>
+		<string>InterDisplay-LightItalic.ttf</string>
+		<string>InterDisplay-Medium.ttf</string>
+		<string>InterDisplay-MediumItalic.ttf</string>
+		<string>InterDisplay-Regular.ttf</string>
+		<string>InterDisplay-SemiBold.ttf</string>
+		<string>InterDisplay-SemiBoldItalic.ttf</string>
+		<string>InterDisplay-Thin.ttf</string>
+		<string>InterDisplay-ThinItalic.ttf</string>
+	</array>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+</dict>
+</plist>
