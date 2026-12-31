@@ -140,4 +140,44 @@ public extension APIServiceProtocol {
             authPolicy: authPolicy
         )
     }
+
+    /// Convenience helper for `multipart/form-data` requests.
+    func request<T: Decodable>(
+        endpoint: String,
+        method: HTTPMethod = .post,
+        headers: [String: String]? = nil,
+        multipartFormData: MultipartFormData,
+        authPolicy: APIAuthPolicy = .required,
+        completion: @escaping (Result<T, NetworkError>) -> Void
+    ) {
+        var mergedHeaders = headers ?? [:]
+        mergedHeaders[APIConstants.Headers.contentType] = multipartFormData.contentTypeHeader
+        request(
+            endpoint: endpoint,
+            method: method,
+            headers: mergedHeaders,
+            body: multipartFormData.encoded(),
+            authPolicy: authPolicy,
+            completion: completion
+        )
+    }
+
+    /// Async/await convenience helper for `multipart/form-data` requests.
+    func request<T: Decodable>(
+        endpoint: String,
+        method: HTTPMethod = .post,
+        headers: [String: String]? = nil,
+        multipartFormData: MultipartFormData,
+        authPolicy: APIAuthPolicy = .required
+    ) async throws -> T {
+        var mergedHeaders = headers ?? [:]
+        mergedHeaders[APIConstants.Headers.contentType] = multipartFormData.contentTypeHeader
+        return try await request(
+            endpoint: endpoint,
+            method: method,
+            headers: mergedHeaders,
+            body: multipartFormData.encoded(),
+            authPolicy: authPolicy
+        )
+    }
 }

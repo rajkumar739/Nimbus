@@ -25,8 +25,8 @@ public enum FileBase64Error: LocalizedError, Equatable {
 /// Common utility for converting local file URLs or raw `Data` into Base64-encoded strings.
 public enum FileBase64Helper {
 
-    /// Reads the file at `url` (handling security-scoped access when needed) and returns its Base64 string.
-    public static func base64String(from url: URL) throws -> String {
+    /// Reads raw `Data` from `url` (handling security-scoped access when needed) and validates it is non-empty.
+    public static func fileData(from url: URL) throws -> Data {
         let didStartAccessing = url.startAccessingSecurityScopedResource()
         defer {
             if didStartAccessing {
@@ -45,6 +45,12 @@ public enum FileBase64Helper {
             throw FileBase64Error.emptyFile
         }
 
+        return data
+    }
+
+    /// Reads the file at `url` (handling security-scoped access when needed) and returns its Base64 string.
+    public static func base64String(from url: URL) throws -> String {
+        let data = try fileData(from: url)
         return base64String(from: data)
     }
 

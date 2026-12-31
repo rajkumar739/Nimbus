@@ -44,7 +44,12 @@ public enum NetworkLogger {
 
         if let body = request.httpBody, !body.isEmpty {
             lines.append("📦 Body:")
-            lines.append(prettyPrintedString(from: body))
+            if let contentType = request.value(forHTTPHeaderField: APIConstants.Headers.contentType),
+               contentType.lowercased().contains("multipart/form-data") {
+                lines.append("<Multipart Form Data: \(body.count) bytes>")
+            } else {
+                lines.append(prettyPrintedString(from: body))
+            }
         } else {
             lines.append("📦 Body: <Empty>")
         }

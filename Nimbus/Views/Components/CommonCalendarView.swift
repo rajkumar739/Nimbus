@@ -19,6 +19,8 @@ public struct CommonCalendarConfiguration {
     public var rowHeight: CGFloat
     public var firstWeekday: UInt
     public var allowsMultipleSelection: Bool
+    public var usesSingleLetterWeekdays: Bool
+    public var isScrollEnabled: Bool
     
     // Colors
     public var selectionColor: UIColor
@@ -28,6 +30,7 @@ public struct CommonCalendarConfiguration {
     public var titleSelectionColor: UIColor
     public var titleTodayColor: UIColor
     public var titlePlaceholderColor: UIColor
+    public var titleDisabledColor: UIColor?
     public var weekdayTextColor: UIColor
     public var headerTitleColor: UIColor
     public var eventDefaultColor: UIColor
@@ -51,6 +54,8 @@ public struct CommonCalendarConfiguration {
         rowHeight: CGFloat = 36,
         firstWeekday: UInt = 1,
         allowsMultipleSelection: Bool = false,
+        usesSingleLetterWeekdays: Bool = false,
+        isScrollEnabled: Bool = true,
         selectionColor: UIColor = AppColors.royalBlue,
         todayColor: UIColor = UIColor(hex: "#EEF2FF"),
         todaySelectionColor: UIColor = AppColors.royalBlue,
@@ -58,6 +63,7 @@ public struct CommonCalendarConfiguration {
         titleSelectionColor: UIColor = .white,
         titleTodayColor: UIColor = AppColors.royalBlue,
         titlePlaceholderColor: UIColor = AppColors.textSecondary.withAlphaComponent(0.35),
+        titleDisabledColor: UIColor? = nil,
         weekdayTextColor: UIColor = AppColors.textSecondary,
         headerTitleColor: UIColor = AppColors.textPrimary,
         eventDefaultColor: UIColor = AppColors.royalBlue,
@@ -76,6 +82,8 @@ public struct CommonCalendarConfiguration {
         self.rowHeight = rowHeight
         self.firstWeekday = firstWeekday
         self.allowsMultipleSelection = allowsMultipleSelection
+        self.usesSingleLetterWeekdays = usesSingleLetterWeekdays
+        self.isScrollEnabled = isScrollEnabled
         self.selectionColor = selectionColor
         self.todayColor = todayColor
         self.todaySelectionColor = todaySelectionColor
@@ -83,6 +91,7 @@ public struct CommonCalendarConfiguration {
         self.titleSelectionColor = titleSelectionColor
         self.titleTodayColor = titleTodayColor
         self.titlePlaceholderColor = titlePlaceholderColor
+        self.titleDisabledColor = titleDisabledColor
         self.weekdayTextColor = weekdayTextColor
         self.headerTitleColor = headerTitleColor
         self.eventDefaultColor = eventDefaultColor
@@ -110,22 +119,41 @@ public struct CommonCalendarConfiguration {
 
 // MARK: - Date Highlight Model
 
+public enum CommonCalendarRangePosition: Equatable {
+    case single
+    case start
+    case middle
+    case end
+}
+
 public struct CommonCalendarDateHighlight: Equatable {
     public let fillColor: UIColor
     public let textColor: UIColor
     public let badgeText: String?
     public let badgeColor: UIColor
+    public let rangePosition: CommonCalendarRangePosition?
+    public let rangeBandColor: UIColor?
+    public let roundRangeLeftCap: Bool
+    public let roundRangeRightCap: Bool
 
     public init(
         fillColor: UIColor,
         textColor: UIColor,
         badgeText: String? = nil,
-        badgeColor: UIColor? = nil
+        badgeColor: UIColor? = nil,
+        rangePosition: CommonCalendarRangePosition? = nil,
+        rangeBandColor: UIColor? = nil,
+        roundRangeLeftCap: Bool = false,
+        roundRangeRightCap: Bool = false
     ) {
         self.fillColor = fillColor
         self.textColor = textColor
         self.badgeText = badgeText
         self.badgeColor = badgeColor ?? textColor
+        self.rangePosition = rangePosition
+        self.rangeBandColor = rangeBandColor
+        self.roundRangeLeftCap = roundRangeLeftCap
+        self.roundRangeRightCap = roundRangeRightCap
     }
 }
 
@@ -158,6 +186,7 @@ open class CommonCalendarView: UIView {
     public var onDateSelected: ((Date) -> Void)?
     public var onDateDeselected: ((Date) -> Void)?
     public var onMonthChanged: ((Date, String) -> Void)?
+    public var shouldSelectDate: ((Date) -> Bool)?
     public var eventColorsProvider: ((Date) -> [UIColor]?)?
     
     public private(set) var calendar: FSCalendar!
@@ -252,6 +281,7 @@ open class CommonCalendarView: UIView {
         guard calendar != nil else { return }
         
         calendar.scrollDirection = configuration.scrollDirection
+        calendar.scrollEnabled = configuration.isScrollEnabled
         calendar.scope = configuration.scope
         calendar.allowsMultipleSelection = configuration.allowsMultipleSelection
         calendar.firstWeekday = configuration.firstWeekday
@@ -269,6 +299,7 @@ open class CommonCalendarView: UIView {
         
         appearance.weekdayFont = configuration.weekdayFont
         appearance.weekdayTextColor = configuration.weekdayTextColor
+        appearance.caseOptions = configuration.usesSingleLetterWeekdays ? .weekdayUsesSingleUpperCase : []
         
         appearance.titleFont = configuration.titleFont
         appearance.titleDefaultColor = configuration.titleDefaultColor
@@ -315,14 +346,16 @@ open class CommonCalendarView: UIView {
         calendar.reloadData()
     }
 
-    /// Set circular date highlights and optional top-right badges (e.g. P, A, L)
+    /// Set circular date highlights, range bands, and optional top-right badges (e.g. P, A, L)
     public func setDateHighlights(_ highlights: [Date: CommonCalendarDateHighlight]) {
         dateHighlightsDictionary.removeAll()
         for (date, highlight) in highlights {
             let key = dayKeyFormatter.string(from: date)
             dateHighlightsDictionary[key] = highlight
         }
-        calendar.reloadData()
+        UIView.performWithoutAnimation {
+            calendar.reloadData()
+        }
     }
 
     /// Clear all circular date highlights
@@ -351,7 +384,7 @@ open class CommonCalendarView: UIView {
         let cal = Calendar.current
         if let nextMonth = cal.date(byAdding: .month, value: 1, to: calendar.currentPage) {
             calendar.setCurrentPage(nextMonth, animated: animated)
-            notifyMonthChange(date: nextMonth)
+            notifyMonthChange(date: calendar.currentPage)
         }
     }
     
@@ -360,7 +393,7 @@ open class CommonCalendarView: UIView {
         let cal = Calendar.current
         if let prevMonth = cal.date(byAdding: .month, value: -1, to: calendar.currentPage) {
             calendar.setCurrentPage(prevMonth, animated: animated)
-            notifyMonthChange(date: prevMonth)
+            notifyMonthChange(date: calendar.currentPage)
         }
     }
     
@@ -374,6 +407,12 @@ open class CommonCalendarView: UIView {
         onDateSelected?(today)
     }
     
+    /// Set the displayed month page programmatically and notify observers
+    public func setCurrentPage(_ date: Date, animated: Bool = false) {
+        calendar.setCurrentPage(date, animated: animated)
+        notifyMonthChange(date: calendar.currentPage)
+    }
+
     /// Select a specific date programmatically
     public func selectDate(_ date: Date, scrollToDate: Bool = false) {
         calendar.select(date, scrollToDate: scrollToDate)
@@ -382,6 +421,43 @@ open class CommonCalendarView: UIView {
     /// Deselect a specific date programmatically
     public func deselectDate(_ date: Date) {
         calendar.deselect(date)
+    }
+
+    /// Deselect all currently selected dates
+    public func clearSelection() {
+        for date in calendar.selectedDates {
+            calendar.deselect(date)
+        }
+    }
+
+    /// Returns the selectable current-month date at a point in this view's coordinate space
+    public func selectableDate(at point: CGPoint) -> Date? {
+        guard bounds.contains(point) else { return nil }
+        for cell in calendar.visibleCells() {
+            guard !cell.isHidden,
+                  calendar.monthPosition(for: cell) == .current else { continue }
+            let cellFrame = cell.convert(cell.bounds, to: self)
+            guard cellFrame.contains(point),
+                  let date = calendar.date(for: cell),
+                  isDateSelectable(date) else { continue }
+            return date
+        }
+        return nil
+    }
+
+    private func isDateSelectable(_ date: Date) -> Bool {
+        let cal = Calendar.current
+        let day = cal.startOfDay(for: date)
+        if let minDate = configuration.minimumDate, day < cal.startOfDay(for: minDate) {
+            return false
+        }
+        if let maxDate = configuration.maximumDate, day > cal.startOfDay(for: maxDate) {
+            return false
+        }
+        if let shouldSelectDate = shouldSelectDate, !shouldSelectDate(date) {
+            return false
+        }
+        return delegate?.calendarView(self, shouldSelect: date) ?? true
     }
     
     /// Force reload of calendar data and appearances
@@ -440,7 +516,8 @@ extension CommonCalendarView: FSCalendarDataSource {
 extension CommonCalendarView: FSCalendarDelegate {
     
     public func calendar(_ calendar: FSCalendar, shouldSelect date: Date, at monthPosition: FSCalendarMonthPosition) -> Bool {
-        return delegate?.calendarView(self, shouldSelect: date) ?? true
+        guard monthPosition == .current else { return false }
+        return isDateSelectable(date)
     }
     
     public func calendar(_ calendar: FSCalendar, didSelect date: Date, at monthPosition: FSCalendarMonthPosition) {
@@ -469,7 +546,13 @@ extension CommonCalendarView: FSCalendarDelegate {
 extension CommonCalendarView: FSCalendarDelegateAppearance {
 
     public func calendar(_ calendar: FSCalendar, appearance: FSCalendarAppearance, fillDefaultColorFor date: Date) -> UIColor? {
-        return dateHighlight(for: date)?.fillColor
+        if let highlightColor = dateHighlight(for: date)?.fillColor {
+            return highlightColor
+        }
+        if !isDateSelectable(date) {
+            return .clear
+        }
+        return nil
     }
 
     public func calendar(_ calendar: FSCalendar, appearance: FSCalendarAppearance, fillSelectionColorFor date: Date) -> UIColor? {
@@ -477,7 +560,13 @@ extension CommonCalendarView: FSCalendarDelegateAppearance {
     }
 
     public func calendar(_ calendar: FSCalendar, appearance: FSCalendarAppearance, titleDefaultColorFor date: Date) -> UIColor? {
-        return dateHighlight(for: date)?.textColor
+        if let highlightColor = dateHighlight(for: date)?.textColor {
+            return highlightColor
+        }
+        if !isDateSelectable(date) {
+            return configuration.titleDisabledColor ?? configuration.titlePlaceholderColor
+        }
+        return nil
     }
 
     public func calendar(_ calendar: FSCalendar, appearance: FSCalendarAppearance, titleSelectionColorFor date: Date) -> UIColor? {
@@ -485,7 +574,7 @@ extension CommonCalendarView: FSCalendarDelegateAppearance {
     }
 
     public func calendar(_ calendar: FSCalendar, appearance: FSCalendarAppearance, borderSelectionColorFor date: Date) -> UIColor? {
-        guard dateHighlight(for: date) != nil else { return nil }
+        guard let highlight = dateHighlight(for: date), highlight.rangePosition == nil else { return nil }
         return configuration.selectionColor
     }
     
@@ -777,7 +866,14 @@ private final class CommonCalendarDayCell: FSCalendarCell {
         return label
     }()
 
+    private let rangeBandLayer: CALayer = {
+        let layer = CALayer()
+        layer.isHidden = true
+        return layer
+    }()
+
     private var hasCustomHighlight: Bool = false
+    private var currentHighlight: CommonCalendarDateHighlight?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -790,6 +886,7 @@ private final class CommonCalendarDayCell: FSCalendarCell {
     }
 
     private func setupBadge() {
+        contentView.layer.insertSublayer(rangeBandLayer, below: shapeLayer)
         badgeView.addSubview(badgeLabel)
         contentView.addSubview(badgeView)
     }
@@ -798,21 +895,28 @@ private final class CommonCalendarDayCell: FSCalendarCell {
         super.layoutSubviews()
         contentView.bringSubviewToFront(badgeView)
 
-        let badgeSize: CGFloat = 14
+        layoutRangeBand()
+
         let circleFrame = shapeLayer.frame
-        let badgeOriginX = circleFrame.maxX - badgeSize * 0.55
-        let badgeOriginY = circleFrame.minY - badgeSize * 0.18
-        badgeView.frame = CGRect(x: badgeOriginX, y: badgeOriginY, width: badgeSize, height: badgeSize)
-        badgeView.layer.cornerRadius = badgeSize / 2
-        badgeLabel.frame = badgeView.bounds.insetBy(dx: 1, dy: 1)
+        let badgeHeight = min(14, max(10.5, circleFrame.height * 0.5))
+        let badgeTextCount = badgeLabel.text?.count ?? 1
+        let badgeWidth = badgeTextCount > 1 ? badgeHeight * 1.38 : badgeHeight
+        let badgeOriginX = min(max(0, contentView.bounds.maxX - badgeWidth), circleFrame.maxX - badgeHeight * 0.52)
+        let badgeOriginY = max(0, circleFrame.minY - badgeHeight * 0.16)
+        badgeView.frame = CGRect(x: badgeOriginX, y: badgeOriginY, width: badgeWidth, height: badgeHeight)
+        badgeView.layer.cornerRadius = badgeHeight / 2
+        badgeLabel.font = UIFont.systemFont(ofSize: badgeHeight <= 11.5 ? 6.5 : 8.5, weight: .bold)
+        badgeLabel.frame = badgeView.bounds.insetBy(dx: 1, dy: 0.5)
     }
 
     override func prepareForReuse() {
         super.prepareForReuse()
         hasCustomHighlight = false
+        currentHighlight = nil
         badgeView.isHidden = true
         badgeLabel.text = nil
         badgeView.backgroundColor = .clear
+        layoutRangeBand()
         updateBorderWidth()
     }
 
@@ -822,11 +926,13 @@ private final class CommonCalendarDayCell: FSCalendarCell {
     }
 
     func apply(highlight: CommonCalendarDateHighlight?) {
+        currentHighlight = highlight
         guard let highlight = highlight else {
             hasCustomHighlight = false
             badgeView.isHidden = true
             badgeLabel.text = nil
             badgeView.backgroundColor = .clear
+            layoutRangeBand()
             updateBorderWidth()
             return
         }
@@ -840,11 +946,92 @@ private final class CommonCalendarDayCell: FSCalendarCell {
             badgeView.isHidden = true
             badgeLabel.text = nil
         }
+        layoutRangeBand()
         updateBorderWidth()
         setNeedsLayout()
     }
 
+    private func layoutRangeBand() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+
+        guard let highlight = currentHighlight,
+              let rangePosition = highlight.rangePosition else {
+            rangeBandLayer.isHidden = true
+            return
+        }
+
+        let circleFrame = shapeLayer.frame
+        let bandY = circleFrame.minY
+        let bandHeight = circleFrame.height
+        guard bandHeight > 0 else {
+            rangeBandLayer.isHidden = true
+            return
+        }
+
+        let bandColor = (highlight.rangeBandColor ?? UIColor(hex: "#EEF2FF")).cgColor
+        rangeBandLayer.backgroundColor = bandColor
+
+        switch rangePosition {
+        case .single:
+            rangeBandLayer.isHidden = true
+
+        case .start:
+            if highlight.roundRangeRightCap {
+                rangeBandLayer.isHidden = true
+            } else {
+                rangeBandLayer.isHidden = false
+                rangeBandLayer.frame = CGRect(
+                    x: contentView.bounds.midX,
+                    y: bandY,
+                    width: max(0, contentView.bounds.width - contentView.bounds.midX),
+                    height: bandHeight
+                )
+                rangeBandLayer.cornerRadius = 0
+                rangeBandLayer.maskedCorners = []
+            }
+
+        case .end:
+            if highlight.roundRangeLeftCap {
+                rangeBandLayer.isHidden = true
+            } else {
+                rangeBandLayer.isHidden = false
+                rangeBandLayer.frame = CGRect(
+                    x: 0,
+                    y: bandY,
+                    width: contentView.bounds.midX,
+                    height: bandHeight
+                )
+                rangeBandLayer.cornerRadius = 0
+                rangeBandLayer.maskedCorners = []
+            }
+
+        case .middle:
+            rangeBandLayer.isHidden = false
+            let leftInset: CGFloat = highlight.roundRangeLeftCap ? 2 : 0
+            let rightInset: CGFloat = highlight.roundRangeRightCap ? 2 : 0
+            rangeBandLayer.frame = CGRect(
+                x: leftInset,
+                y: bandY,
+                width: max(0, contentView.bounds.width - leftInset - rightInset),
+                height: bandHeight
+            )
+
+            var corners: CACornerMask = []
+            if highlight.roundRangeLeftCap {
+                corners.formUnion([.layerMinXMinYCorner, .layerMinXMaxYCorner])
+            }
+            if highlight.roundRangeRightCap {
+                corners.formUnion([.layerMaxXMinYCorner, .layerMaxXMaxYCorner])
+            }
+            rangeBandLayer.cornerRadius = corners.isEmpty ? 0 : bandHeight / 2
+            rangeBandLayer.maskedCorners = corners
+        }
+    }
+
     private func updateBorderWidth() {
-        shapeLayer.lineWidth = (hasCustomHighlight && isSelected) ? 1.8 : 0.0
+        let showSelectedBorder = hasCustomHighlight && isSelected && (currentHighlight?.rangePosition == nil)
+        shapeLayer.lineWidth = showSelectedBorder ? 1.8 : 0.0
     }
 }

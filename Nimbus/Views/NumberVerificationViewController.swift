@@ -7,8 +7,6 @@
 
 import UIKit
 
-/// View controller responsible for collecting user phone number and country code.
-/// Follows MVVM architecture with 100% programmatic Auto Layout UI.
 public final class NumberVerificationViewController: UIViewController {
     
     // MARK: - ViewModel

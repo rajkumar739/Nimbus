@@ -50,6 +50,7 @@ final class DocumentViewController: UIViewController {
 
     private let documentURLString: String
     private let documentTitle: String?
+    private let localFile: (data: Data, fileName: String, mimeType: String?)?
 
     private var loadedDocument: LoadedDocument?
     private var downloadTask: URLSessionDataTask?
@@ -221,6 +222,14 @@ final class DocumentViewController: UIViewController {
     init(documentURLString: String, documentTitle: String? = nil) {
         self.documentURLString = documentURLString
         self.documentTitle = documentTitle
+        self.localFile = nil
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    init(fileData: Data, fileName: String, mimeType: String? = nil, documentTitle: String? = nil) {
+        self.documentURLString = ""
+        self.documentTitle = documentTitle ?? fileName
+        self.localFile = (data: fileData, fileName: fileName, mimeType: mimeType)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -364,6 +373,21 @@ final class DocumentViewController: UIViewController {
     // MARK: - Data Loading
 
     private func loadDocument() {
+        if let localFile = localFile {
+            downloadTask?.cancel()
+            loadedDocument = nil
+            setActionButtonsEnabled(false)
+            scrollView.isHidden = true
+            pdfView.isHidden = true
+            retryButton.isHidden = true
+            statusLabel.isHidden = true
+            activityIndicator.stopAnimating()
+
+            let localURL = URL(fileURLWithPath: localFile.fileName)
+            renderDocument(data: localFile.data, url: localURL, mimeType: localFile.mimeType)
+            return
+        }
+
         guard let url = resolvedURL(from: documentURLString) else {
             showErrorState(message: "Invalid document URL.")
             return
@@ -552,12 +576,18 @@ final class DocumentViewController: UIViewController {
 
     private func sanitizedFileBaseName() -> String {
         let rawTitle = documentTitle?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fallbackLocalName = localFile.map {
+            URL(fileURLWithPath: $0.fileName)
+                .deletingPathExtension()
+                .lastPathComponent
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        }
         let fallbackURLName = resolvedURL(from: documentURLString)?
             .deletingPathExtension()
             .lastPathComponent
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
-        let source = (rawTitle?.isEmpty == false ? rawTitle : fallbackURLName) ?? "Document"
+        let source = (rawTitle?.isEmpty == false ? rawTitle : (fallbackLocalName?.isEmpty == false ? fallbackLocalName : fallbackURLName)) ?? "Document"
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_ "))
         let filteredScalars = source.unicodeScalars.map { allowed.contains($0) ? Character($0) : "_" }
         let cleaned = String(filteredScalars)

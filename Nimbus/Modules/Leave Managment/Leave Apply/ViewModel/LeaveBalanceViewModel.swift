@@ -15,6 +15,8 @@ public protocol LeaveBalanceViewModelProtocol: AnyObject {
     var loadingMessage: String { get }
     var hasLoadedData: Bool { get }
     var leaveCards: [LeaveBalanceCardItem] { get }
+    var approverName: String? { get }
+    var approverImageURL: String? { get }
 
     var onLoadingStateChanged: ((Bool) -> Void)? { get set }
     var onDataUpdated: (() -> Void)? { get set }
@@ -23,6 +25,11 @@ public protocol LeaveBalanceViewModelProtocol: AnyObject {
     func loadLeaveBalances()
     func numberOfItems() -> Int
     func item(at indexPath: IndexPath) -> LeaveBalanceCardItem?
+}
+
+public extension LeaveBalanceViewModelProtocol {
+    var approverName: String? { nil }
+    var approverImageURL: String? { nil }
 }
 
 // MARK: - Concrete Implementation
@@ -79,6 +86,8 @@ public final class LeaveBalanceViewModel: LeaveBalanceViewModelProtocol {
 
     public private(set) var hasLoadedData: Bool = false
     public private(set) var leaveCards: [LeaveBalanceCardItem] = LeaveBalanceViewModel.defaultLeaveCards()
+    public private(set) var approverName: String?
+    public private(set) var approverImageURL: String?
 
     // MARK: - Bindings
 
@@ -145,6 +154,10 @@ public final class LeaveBalanceViewModel: LeaveBalanceViewModelProtocol {
         }
 
         hasLoadedData = true
+        let trimmedApproverName = data.approverName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        approverName = (trimmedApproverName?.isEmpty == false) ? trimmedApproverName : nil
+        let trimmedAppImg = data.appImg?.trimmingCharacters(in: .whitespacesAndNewlines)
+        approverImageURL = (trimmedAppImg?.isEmpty == false) ? trimmedAppImg : nil
         leaveCards = Self.mapLeaveCards(from: data)
         onDataUpdated?()
     }
@@ -153,9 +166,7 @@ public final class LeaveBalanceViewModel: LeaveBalanceViewModelProtocol {
         return cardDefinitions.map { definition in
             LeaveBalanceCardItem(
                 title: definition.title,
-                balance: "0",
-                iconName: definition.iconName
-            )
+                balance: "0",iconName: definition.iconName)
         }
     }
 

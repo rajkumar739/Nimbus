@@ -41,9 +41,11 @@ class LeaveBalanceController: UIViewController {
     
     private let applyContainerView = UIView()
     private let historyContainerView = UIView()
+    private let approvalsContainerView = UIView()
     
     private(set) var applyVC: LeaveApplyController?
     private(set) var historyVC: LeaveHistoryController?
+    private(set) var approvalsVC: LeaveApprovesController?
     
     private var viewModel: LeaveBalanceViewModelProtocol = LeaveBalanceViewModel()
 
@@ -72,6 +74,8 @@ class LeaveBalanceController: UIViewController {
         updatePageVisibility(selectedIndex: segmentLeave.selectedSegmentIndex)
         if segmentLeave.selectedSegmentIndex == 0 && viewModel.hasLoadedData {
             viewModel.loadLeaveBalances()
+        } else if segmentLeave.selectedSegmentIndex == 2 {
+            historyVC?.refreshHistory(force: true)
         }
     }
     
@@ -114,6 +118,15 @@ class LeaveBalanceController: UIViewController {
         segmentLeave.backgroundColor = AppColors.surfaceSecondary
         segmentLeave.layer.cornerRadius = 16
         segmentLeave.clipsToBounds = true
+
+        if segmentLeave.numberOfSegments > 2 {
+            segmentLeave.setTitle("My Request", forSegmentAt: 2)
+        }
+        if segmentLeave.numberOfSegments == 3 {
+            segmentLeave.insertSegment(withTitle: "Approvals", at: 3, animated: false)
+        } else if segmentLeave.numberOfSegments > 3 {
+            segmentLeave.setTitle("Approvals", forSegmentAt: 3)
+        }
         
         let normalAttributes: [NSAttributedString.Key: Any] = [
             .foregroundColor: AppColors.textSecondary,
@@ -183,58 +196,77 @@ class LeaveBalanceController: UIViewController {
     
     private func setupChildControllers() {
         // 1. Container view for Apply (placed below segmentLeave)
-        applyContainerView.translatesAutoresizingMaskIntoConstraints = false
-        applyContainerView.backgroundColor = .clear
-        view.addSubview(applyContainerView)
+        addContainerView(
+            applyContainerView,
+            topAnchor: segmentLeave.bottomAnchor,
+            topConstant: 12,
+            backgroundColor: .clear
+        )
         
-        NSLayoutConstraint.activate([
-            applyContainerView.topAnchor.constraint(equalTo: segmentLeave.bottomAnchor, constant: 12),
-            applyContainerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            applyContainerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            applyContainerView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
-        ])
+        // 2. Container view for My Request / History (covers safe area so LeaveHistoryController shows its own full segmented header)
+        addContainerView(
+            historyContainerView,
+            topAnchor: view.safeAreaLayoutGuide.topAnchor,
+            backgroundColor: AppColors.background
+        )
         
-        // 2. Container view for History (covers safe area so LeaveHistoryController shows its own full segmented header)
-        historyContainerView.translatesAutoresizingMaskIntoConstraints = false
-        historyContainerView.backgroundColor = AppColors.background
-        view.addSubview(historyContainerView)
+        // 3. Container view for Approvals (placed below segmentLeave)
+        addContainerView(
+            approvalsContainerView,
+            topAnchor: segmentLeave.bottomAnchor,
+            topConstant: 12,
+            backgroundColor: AppColors.background
+        )
         
-        NSLayoutConstraint.activate([
-            historyContainerView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            historyContainerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            historyContainerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            historyContainerView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
-        ])
-        
-        // 3. Embed LeaveApplyController
+        // 4. Embed LeaveApplyController
         if let apply = storyboard?.instantiateViewController(withIdentifier: "LeaveApplyController") as? LeaveApplyController {
             self.applyVC = apply
-            addChild(apply)
-            applyContainerView.addSubview(apply.view)
-            apply.view.translatesAutoresizingMaskIntoConstraints = false
-            NSLayoutConstraint.activate([
-                apply.view.topAnchor.constraint(equalTo: applyContainerView.topAnchor),
-                apply.view.leadingAnchor.constraint(equalTo: applyContainerView.leadingAnchor),
-                apply.view.trailingAnchor.constraint(equalTo: applyContainerView.trailingAnchor),
-                apply.view.bottomAnchor.constraint(equalTo: applyContainerView.bottomAnchor)
-            ])
-            apply.didMove(toParent: self)
+            embedChildController(apply, in: applyContainerView)
+            apply.updateLeaveBalances(viewModel.leaveCards)
         }
         
-        // 4. Embed LeaveHistoryController
+        // 5. Embed LeaveHistoryController
         if let history = storyboard?.instantiateViewController(withIdentifier: "LeaveHistoryController") as? LeaveHistoryController {
             self.historyVC = history
-            addChild(history)
-            historyContainerView.addSubview(history.view)
-            history.view.translatesAutoresizingMaskIntoConstraints = false
-            NSLayoutConstraint.activate([
-                history.view.topAnchor.constraint(equalTo: historyContainerView.topAnchor),
-                history.view.leadingAnchor.constraint(equalTo: historyContainerView.leadingAnchor),
-                history.view.trailingAnchor.constraint(equalTo: historyContainerView.trailingAnchor),
-                history.view.bottomAnchor.constraint(equalTo: historyContainerView.bottomAnchor)
-            ])
-            history.didMove(toParent: self)
+            embedChildController(history, in: historyContainerView)
         }
+        
+        // 6. Embed LeaveApprovesController
+        if let approvals = storyboard?.instantiateViewController(withIdentifier: "LeaveApprovesController") as? LeaveApprovesController {
+            self.approvalsVC = approvals
+            embedChildController(approvals, in: approvalsContainerView)
+        }
+    }
+
+    private func addContainerView(
+        _ container: UIView,
+        topAnchor: NSLayoutYAxisAnchor,
+        topConstant: CGFloat = 0,
+        backgroundColor: UIColor
+    ) {
+        container.translatesAutoresizingMaskIntoConstraints = false
+        container.backgroundColor = backgroundColor
+        view.addSubview(container)
+
+        NSLayoutConstraint.activate([
+            container.topAnchor.constraint(equalTo: topAnchor, constant: topConstant),
+            container.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            container.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            container.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
+        ])
+    }
+
+    private func embedChildController(_ child: UIViewController, in container: UIView) {
+        addChild(child)
+        container.addSubview(child.view)
+        child.view.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            child.view.topAnchor.constraint(equalTo: container.topAnchor),
+            child.view.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            child.view.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            child.view.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+        ])
+        child.didMove(toParent: self)
     }
     
     // MARK: - ViewModel Binding
@@ -252,7 +284,13 @@ class LeaveBalanceController: UIViewController {
         }
 
         viewModel.onDataUpdated = { [weak self] in
-            self?.collectionViewCard.reloadData()
+            guard let self = self else { return }
+            self.collectionViewCard.reloadData()
+            self.applyVC?.updateLeaveBalances(self.viewModel.leaveCards)
+            self.historyVC?.updateDefaultApprover(
+                name: self.viewModel.approverName,
+                imageURL: self.viewModel.approverImageURL
+            )
         }
 
         viewModel.onErrorOccurred = { [weak self] title, message in
@@ -265,6 +303,7 @@ class LeaveBalanceController: UIViewController {
     // MARK: - Tab Switching
     
     func switchToTab(index: Int) {
+        guard index >= 0 && index < segmentLeave.numberOfSegments else { return }
         segmentLeave.selectedSegmentIndex = index
         updatePageVisibility(selectedIndex: index)
         if index == 0 && isViewLoaded && view.window != nil {
@@ -279,22 +318,33 @@ class LeaveBalanceController: UIViewController {
 //            setBalanceViewsHidden(false)
             applyContainerView.isHidden = true
             historyContainerView.isHidden = true
+            approvalsContainerView.isHidden = true
             
         case 1:
             // Apply tab: hide balance cards, show apply container
 //            setBalanceViewsHidden(true)
             applyContainerView.isHidden = false
             historyContainerView.isHidden = true
+            approvalsContainerView.isHidden = true
             view.bringSubviewToFront(applyContainerView)
+            applyVC?.updateLeaveBalances(viewModel.leaveCards)
             
         case 2:
-            // History tab: hide balance cards, show history container with LeaveHistoryController
+            // My Request tab: hide balance cards, show history container with LeaveHistoryController
 //            setBalanceViewsHidden(true)
             applyContainerView.isHidden = true
             historyContainerView.isHidden = false
+            approvalsContainerView.isHidden = true
             view.bringSubviewToFront(historyContainerView)
             historyVC?.segmentLeave?.selectedSegmentIndex = 2
-            historyVC?.tableHistoryView?.reloadData()
+            historyVC?.refreshHistory(force: true)
+            
+        case 3:
+            // Approvals tab: hide balance cards, show approvals container with LeaveApprovesController
+            applyContainerView.isHidden = true
+            historyContainerView.isHidden = true
+            approvalsContainerView.isHidden = false
+            view.bringSubviewToFront(approvalsContainerView)
             
         default:
             break
@@ -308,8 +358,21 @@ class LeaveBalanceController: UIViewController {
 //        earnedView.isHidden = isHidden
 //    }
     
-    func addNewLeaveToHistory(leaveType: String, durationText: String) {
-        historyVC?.addHistoryItem(leaveType: leaveType, durationText: durationText, status: .pending)
+    func addNewLeaveToHistory(
+        leaveType: String,
+        durationText: String,
+        appliedDateText: String? = nil,
+        reason: String? = nil,
+        attachment: LeaveHistoryAttachment? = nil
+    ) {
+        historyVC?.addHistoryItem(
+            leaveType: leaveType,
+            durationText: durationText,
+            appliedDateText: appliedDateText,
+            reason: reason,
+            status: .pending,
+            attachment: attachment
+        )
     }
     
     // MARK: - Actions

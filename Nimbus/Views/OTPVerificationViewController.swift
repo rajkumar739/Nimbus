@@ -7,8 +7,6 @@
 
 import UIKit
 
-/// View controller responsible for OTP code entry, countdown timer, resending, and verification.
-/// Follows MVVM architecture with 100% programmatic Auto Layout UI.
 public final class OTPVerificationViewController: UIViewController {
     
     // MARK: - ViewModel

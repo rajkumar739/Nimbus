@@ -12,7 +12,7 @@ public enum APIConstants {
     // MARK: - Environments
     
     public enum Environment: String {
-        case local = "http://160.25.111.38:84"
+        case local = "http://160.25.111.38:84"  
 //        case development = "http://160.25.111.38:84/"
         case staging = "https://staging-api.nimbus.app"
         case production = "https://api.nimbus.app"
@@ -66,6 +66,8 @@ public enum APIConstants {
         
         public static let applyLeave = "/ApplyLeave"
         public static let getEmployeeLeave = "/GetEmployeeLeave"
+        public static let getEmployeeCalendar = "/GetEmployeeCalendar"
+        public static let getEmployeeLeaveHistory = "/GetEmployeeLeaveHistory"
         
         // MARK: - Regularization
         
@@ -105,6 +107,10 @@ public enum APIConstants {
         
         public static func bearer(_ token: String) -> String {
             return "\(bearerPrefix)\(token)"
+        }
+
+        public static func multipartFormData(boundary: String) -> String {
+            return "multipart/form-data; boundary=\(boundary)"
         }
     }
     
